@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#3b1914"/>
+      <stop offset="65%" stop-color="#180e0b"/>
+      <stop offset="100%" stop-color="#0d0a08"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fae09e"/>
+      <stop offset="50%" stop-color="#d8a84e"/>
+      <stop offset="100%" stop-color="#8f6321"/>
+    </linearGradient>
+    <linearGradient id="seal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b52d24"/>
+      <stop offset="100%" stop-color="#69140f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <!-- 外圈回纹金框 -->
+  <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="url(#gold)" stroke-width="10"/>
+  <rect x="46" y="46" width="420" height="420" rx="68" fill="none" stroke="url(#gold)" stroke-width="3" stroke-dasharray="14 8" opacity="0.65"/>
+  <!-- 中心朱红大汉玉玺圆盘 -->
+  <circle cx="256" cy="242" r="142" fill="url(#seal)" stroke="url(#gold)" stroke-width="9"/>
+  <circle cx="256" cy="242" r="124" fill="none" stroke="#f7da92" stroke-width="2.5" opacity="0.55"/>
+  <!-- 鎏金“漢”字 -->
+  <text x="256" y="294" text-anchor="middle" font-family="'Songti SC','STSong','Hiragino Mincho ProN',serif" font-size="168" font-weight="900" fill="url(#gold)">漢</text>
+  <!-- 底部北伐字样 -->
+  <rect x="140" y="396" width="232" height="48" rx="24" fill="#17110d" stroke="url(#gold)" stroke-width="3.5"/>
+  <text x="256" y="429" text-anchor="middle" font-family="'Songti SC','STSong','PingFang SC',sans-serif" font-size="28" font-weight="700" letter-spacing="8" fill="#f7da92">季汉北伐</text>
+</svg>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>穿越之我是阿斗：季汉北伐</title>
+  <meta name="description" content="iPhone / iPad 完全离线单人策略养成 + 短剧爽文文字游戏：《穿越之我是阿斗：季汉北伐》" />
+  <meta name="theme-color" content="#0e0b09" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="阿斗北伐" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 主应用容器（100dvh 锁定，防缩放防回弹） -->
+  <div id="app" class="app-shell">
+    <!-- 全局飘字层 -->
+    <div id="float-layer" class="float-layer" aria-hidden="true"></div>
+
+    <!-- 顶部常驻状态栏 HUD -->
+    <header class="hud-header">
+      <div class="hud-top-row">
+        <div class="hud-title-group">
+          <span class="era-badge" id="era-text">建兴六年 · 一月</span>
+          <span class="origin-pill" id="origin-pill">💼 现代打工人</span>
+          <span class="wolong-pill hidden" id="wolong-pill" title="相父健康 > 85：粮产+20%，攻城胜率+15%，震惊+20%">✨ 满血卧龙</span>
+        </div>
+        <div class="hud-controls">
+          <button class="icon-btn" id="btn-sound" aria-label="开关音效" title="音效开关">🔊</button>
+          <button class="icon-btn" id="btn-codex" aria-label="图鉴与传承" title="结局图鉴与周目传承">📜</button>
+          <button class="icon-btn" id="btn-menu" aria-label="系统菜单" title="菜单与重开">☰</button>
+        </div>
+      </div>
+
+      <!-- 四大核心状态指标 -->
+      <div class="stats-grid">
+        <div class="stat-card" id="stat-food-card" data-stat="food">
+          <div class="stat-label-row">
+            <span class="stat-icon">🌾</span>
+            <span class="stat-name">粮草</span>
+            <span class="stat-delta-hint" id="food-net-hint">+60/月</span>
+          </div>
+          <div class="stat-value" id="val-food">1000</div>
+        </div>
+
+        <div class="stat-card" id="stat-army-card" data-stat="army">
+          <div class="stat-label-row">
+            <span class="stat-icon">⚔️</span>
+            <span class="stat-name">军力</span>
+            <span class="stat-delta-hint" id="army-power-hint">战力×1.0</span>
+          </div>
+          <div class="stat-value" id="val-army">800</div>
+        </div>
+
+        <div class="stat-card" id="stat-health-card" data-stat="health">
+          <div class="stat-label-row">
+            <span class="stat-icon">🪶</span>
+            <span class="stat-name">相父健康</span>
+            <span class="stat-delta-hint" id="health-status-hint">尚可</span>
+          </div>
+          <div class="stat-value-bar-wrap">
+            <span class="stat-value" id="val-health">60</span><span class="stat-max">/100</span>
+          </div>
+          <div class="health-bar-track">
+            <div class="health-bar-fill" id="health-bar-fill" style="width: 60%"></div>
+            <div class="health-wolong-mark" title="满血卧龙阈值 85"></div>
+          </div>
+        </div>
+
+        <div class="stat-card stat-shock" id="stat-shock-card" data-stat="shock">
+          <div class="stat-label-row">
+            <span class="stat-icon">⚡</span>
+            <span class="stat-name">朝堂震惊</span>
+            <span class="stat-delta-hint">爽点币</span>
+          </div>
+          <div class="stat-value" id="val-shock">80</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主内容沙盘区（iPad 双栏 / iPhone 切页） -->
+    <main class="main-stage">
+      <!-- 左侧/沙盘页：北伐路线图 -->
+      <section class="pane pane-map" id="pane-map" aria-label="北伐路线图">
+        <div class="scroll-inner">
+          <div class="section-banner">
+            <div class="banner-title">🗺️ 季汉北伐战略沙盘</div>
+            <div class="banner-sub" id="campaign-progress-text">已克 1 / 7 城</div>
+          </div>
+
+          <!-- 七城路线节点图 -->
+          <div class="route-map" id="route-map"></div>
+
+          <!-- 当前目标城池作战卡片 -->
+          <div class="siege-panel" id="siege-panel"></div>
+        </div>
+      </section>
+
+      <!-- 右侧/主操作页：内政调度 + 天工坊 -->
+      <section class="pane pane-court active" id="pane-court" aria-label="内政调度">
+        <div class="scroll-inner">
+          <!-- 手机端迷你北伐条 -->
+          <button class="mini-route-bar" id="mini-route-bar" type="button">
+            <span class="mini-route-left">
+              <span class="mini-route-tag">北伐下一城</span>
+              <strong id="mini-next-city">祁山</strong>
+            </span>
+            <span class="mini-route-right" id="mini-route-status">军力 800/950 · 点此出征 ▸</span>
+          </button>
+
+          <!-- 相父实时贴身简语 + 精力槽 -->
+          <div class="advisor-strip">
+            <div class="advisor-avatar" id="advisor-avatar"></div>
+            <div class="advisor-body">
+              <div class="advisor-top">
+                <span class="advisor-name">相父 · 诸葛亮</span>
+                <div class="ap-meter" aria-label="本月剩余精力">
+                  <span class="ap-label">本月精力</span>
+                  <span class="ap-dots" id="ap-dots"></span>
+                  <span class="ap-num" id="ap-num">3/3</span>
+                </div>
+              </div>
+              <p class="advisor-quote" id="advisor-quote">“陛下既亲理政务，亮心甚慰。汉中乃北伐根基，宜先屯田积粮、整军经武。”</p>
+            </div>
+          </div>
+
+          <!-- 四大内政指令卡 -->
+          <div class="actions-grid">
+            <button class="action-card" id="act-farm" type="button">
+              <div class="act-head">
+                <span class="act-icon">🌾</span>
+                <span class="act-cost">1 精力</span>
+              </div>
+              <div class="act-title">汉中屯田</div>
+              <div class="act-desc" id="desc-farm">开垦官田，永久提高每月粮产，并获应急粮</div>
+              <div class="act-preview" id="preview-farm">月产 +65 · 现得 +90 粮</div>
+            </button>
+
+            <button class="action-card action-tech" id="act-tech" type="button">
+              <div class="act-head">
+                <span class="act-icon">⚙️</span>
+                <span class="act-cost">1 精力 + ⚡</span>
+              </div>
+              <div class="act-title">天工坊黑科技</div>
+              <div class="act-desc">以跨时代发明降维打击，永久倍增国力</div>
+              <div class="act-preview" id="preview-tech">已研发 0/10 项 · 点此开炉</div>
+            </button>
+
+            <button class="action-card action-army" id="act-recruit" type="button">
+              <div class="act-head">
+                <span class="act-icon">⚔️</span>
+                <span class="act-cost" id="cost-recruit">1 精力 · 160粮</span>
+              </div>
+              <div class="act-title">整军备战</div>
+              <div class="act-desc">操练精锐、打造甲胄，大幅提升北伐军力</div>
+              <div class="act-preview" id="preview-recruit">军力 +180 · 震撼军心</div>
+            </button>
+
+            <button class="action-card action-rest" id="act-rest" type="button">
+              <div class="act-head">
+                <span class="act-icon">🍵</span>
+                <span class="act-cost">1 精力</span>
+              </div>
+              <div class="act-title">强制相父休假</div>
+              <div class="act-desc">没收奏折强迫休养，触发温馨搞笑彩蛋</div>
+              <div class="act-preview" id="preview-rest">健康 +14 · 冲击满血卧龙</div>
+            </button>
+          </div>
+
+          <!-- 本月政务日志 + 下月收支摘要 -->
+          <div class="briefing-box">
+            <div class="briefing-head">
+              <span>📋 汉中行营政务简报</span>
+              <span class="briefing-tip" id="lazy-warning"></span>
+            </div>
+            <ul class="log-list" id="log-list"></ul>
+          </div>
+
+          <!-- 推进本月事件主按钮 -->
+          <div class="turn-cta-wrap">
+            <button class="btn-primary-cta" id="btn-next-phase" type="button">
+              <span class="cta-icon">🥁</span>
+              <span class="cta-text-group">
+                <strong id="cta-main-title">击鼓升朝 · 触发本月短剧事件</strong>
+                <small id="cta-sub-title">处理完内政后，进入朝堂名场面与月度结算</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 天工坊独立页 -->
+      <section class="pane pane-tech" id="pane-tech" aria-label="天工坊黑科技">
+        <div class="scroll-inner">
+          <div class="section-banner">
+            <div class="banner-title">⚙️ 大汉天工坊 · 跨时代黑科技</div>
+            <div class="banner-sub" id="tech-count-text">已解锁 0 / 10 项发明</div>
+          </div>
+          <p class="tech-intro">消耗 <strong>1 点精力</strong> 与 <strong>朝堂震惊值</strong> 研发跨时代神物，永久倍增粮草、军力或攻城胜率，并额外引爆朝堂震惊！</p>
+          <div class="tech-list" id="tech-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部导航栏（手机端切换三大视图，iPad 仅切换 内政 / 天工坊） -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-tab active" data-tab="court" type="button">
+        <span class="nav-icon">🏛️</span>
+        <span class="nav-label">内政调度</span>
+      </button>
+      <button class="nav-tab" data-tab="tech" type="button">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">天工坊</span>
+        <span class="nav-badge hidden" id="nav-tech-badge">可研</span>
+      </button>
+      <button class="nav-tab nav-tab-map" data-tab="map" type="button">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-label">北伐沙盘</span>
+        <span class="nav-badge hidden" id="nav-siege-badge">可攻</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========== 弹窗层：短剧名场面事件卡 ========== -->
+  <div id="modal-event" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-scroll-card">
+      <div class="event-tag-row">
+        <span class="event-tag" id="event-tag">名场面 · 打脸权臣</span>
+        <span class="event-month" id="event-month">建兴六年 · 一月</span>
+      </div>
+      <h2 class="event-title" id="event-title">事件标题</h2>
+
+      <div class="event-actor-box">
+        <div class="event-portrait" id="event-portrait"></div>
+        <div class="event-speech-wrap">
+          <div class="event-speaker">
+            <strong id="event-speaker-name">角色名</strong>
+            <span id="event-speaker-role">官职</span>
+          </div>
+          <div class="event-dialogue" id="event-dialogue">台词内容</div>
+        </div>
+      </div>
+
+      <!-- 选项阶段 -->
+      <div class="event-choices" id="event-choices"></div>
+
+      <!-- 打脸反馈阶段 -->
+      <div class="event-result hidden" id="event-result">
+        <div class="slap-stamp" id="slap-stamp">名场面达成</div>
+        <p class="result-feedback" id="result-feedback"></p>
+        <div class="result-deltas" id="result-deltas"></div>
+        <div class="month-summary" id="month-summary"></div>
+        <button class="btn-gold-full" id="btn-finish-turn" type="button">步入下月 · 续写北伐 ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 弹窗层：攻城战报推演 / 相父休假彩蛋 ========== -->
+  <div id="modal-story" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-scroll-card story-card">
+      <div class="story-header">
+        <span class="event-tag" id="story-tag">北伐战报</span>
+        <h2 class="event-title" id="story-title">攻打祁山</h2>
+      </div>
+      <div class="story-portrait-row hidden" id="story-portrait-row">
+        <div class="story-portrait" id="story-portrait"></div>
+        <div class="story-speaker-meta">
+          <strong id="story-speaker">诸葛亮</strong>
+          <span id="story-sub">汉中行营</span>
+        </div>
+      </div>
+      <div class="story-log-body" id="story-log-body"></div>
+      <div class="result-deltas" id="story-deltas"></div>
+      <button class="btn-gold-full" id="btn-story-close" type="button">朕已知晓</button>
+    </div>
+  </div>
+
+  <!-- ========== 弹窗层：多结局结算卷轴 ========== -->
+  <div id="modal-ending" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-scroll-card ending-card" id="ending-card">
+      <div class="ending-badge" id="ending-badge">🏆</div>
+      <div class="ending-rank" id="ending-rank">SSR · 隐藏真结局</div>
+      <h2 class="ending-title" id="ending-title">双圣临朝·相父百岁</h2>
+      <p class="ending-subtitle" id="ending-subtitle"></p>
+      <div class="ending-epilogue" id="ending-epilogue"></div>
+      <div class="ending-stats" id="ending-stats"></div>
+      <div class="ending-unlock-banner hidden" id="ending-unlock-banner"></div>
+      <div class="ending-actions">
+        <button class="btn-gold-full" id="btn-new-cycle" type="button">开启新周目 · 选择穿越身份</button>
+        <button class="btn-ghost-full" id="btn-ending-codex" type="button">查看结局图鉴</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 弹窗层：开局/新周目身份选择 ========== -->
+  <div id="modal-start" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-scroll-card start-card">
+      <div class="start-emblem">漢</div>
+      <h1 class="start-title">穿越之我是阿斗：季汉北伐</h1>
+      <p class="start-sub">暗黑简牍策略养成 × 三国爽文短剧 · 100% 离线畅玩</p>
+      <div class="start-section-label">选择你的穿越身份（周目传承）</div>
+      <div class="origin-list" id="origin-list"></div>
+      <div class="start-footer-actions">
+        <button class="btn-gold-full" id="btn-start-game" type="button">御驾亲政 · 开启北伐！</button>
+        <button class="btn-ghost-full hidden" id="btn-resume-game" type="button">返回当前进度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 弹窗层：结局图鉴与系统菜单 ========== -->
+  <div id="modal-codex" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-scroll-card codex-card">
+      <div class="modal-head-bar">
+        <h2 class="event-title">📜 季汉史册 · 结局与传承</h2>
+        <button class="icon-btn" id="btn-close-codex" aria-label="关闭">✕</button>
+      </div>
+      <div class="codex-stats-row" id="codex-stats-row"></div>
+      <div class="start-section-label">已达成结局图鉴</div>
+      <div class="codex-endings-list" id="codex-endings-list"></div>
+      <div class="codex-footer">
+        <button class="btn-danger-outline" id="btn-open-restart" type="button">开启新周目 / 切换身份</button>
+        <button class="btn-ghost-full" id="btn-close-codex-2" type="button">继续北伐</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/portraits.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
